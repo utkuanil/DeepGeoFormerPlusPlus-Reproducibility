@@ -2,7 +2,7 @@
 
 This repository provides a new reference implementation of the architecture and evaluation procedure described in the manuscript, not the original historical experiment code. It is intended to help readers carry out new runs, inspect file-level data partitioning, and compute standard classification metrics and paired risk differences. No dataset or historical test-file list is included.
 
-> **Critical provenance note.** The seed used in the historical manuscript experiments and the exact historical training/validation/test file assignments could not be recovered from the available experiment records. A newly generated deterministic split **must not** be described as the historical split that produced the manuscript's 95.74% accuracy. A freshly trained run may produce different results. The new code is not claimed to have reproduced the historical numerical results.
+> The seed used in the historical manuscript experiments and the exact historical training/validation/test file assignments could not be recovered from the available experiment records. A newly generated deterministic split must not be described as the historical split that produced the manuscript's 95.74% accuracy. A freshly trained run may produce different results. The new code is not claimed to have reproduced the historical numerical results.
 
 ## Package contents
 
