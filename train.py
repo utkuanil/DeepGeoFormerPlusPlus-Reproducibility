@@ -1,9 +1,4 @@
 #!/usr/bin/env python3
-"""Train/evaluate a reconstruction on a NEW reproducible manifest split.
-
-This is NOT a replay of the unavailable historical training run or its test set.
-Examples in README.md; output predictions are computed from real model inference.
-"""
 from __future__ import annotations
 import argparse, csv, json, os, random, sys
 from pathlib import Path
