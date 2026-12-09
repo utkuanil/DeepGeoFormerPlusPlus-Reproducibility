@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Index MiNet v2, audit exact duplicates, generate deterministic file-level split.
 
-IMPORTANT: Newly generated splits are NOT asserted to match the historical
-train/validation/test assignments behind the published accuracy values.
-"""
 from __future__ import annotations
 import argparse, csv, hashlib, json, random, sys
 from collections import Counter, defaultdict
