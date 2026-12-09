@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evaluate real prediction files (no synthetic probabilities); calculate paired effect sizes."""
+
 import argparse,csv,json,math
 import numpy as np
 from sklearn.metrics import (accuracy_score,balanced_accuracy_score,precision_recall_fscore_support,
