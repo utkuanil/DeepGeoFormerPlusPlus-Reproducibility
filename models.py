@@ -1,9 +1,3 @@
-"""PyTorch/timm reference implementation of the reported architecture.
-
-This is a transparent RECONSTRUCTION from the manuscript, not recovered
-historical experiment code and not a guarantee of identical model weights.
-Requires timm; nothing is fetched unless pretrained=True is requested.
-"""
 from __future__ import annotations
 
 import torch
