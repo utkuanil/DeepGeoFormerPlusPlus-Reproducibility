@@ -1,12 +1,12 @@
 # DeepGeoFormer++ — reproducibility reference implementation
 
-This repository provides a new reference implementation of the architecture and evaluation procedure described in the manuscript, not the original historical experiment code. It is intended to help readers carry out new runs, inspect file-level data partitioning, and compute standard classification metrics and paired risk differences. No dataset or historical test-file list is included.
+This repository provides a **new reference implementation** of the architecture and evaluation procedure described in the manuscript, **not the original historical experiment code**. It is intended to help readers carry out new runs, inspect file-level data partitioning, and compute standard classification metrics and paired risk differences. **No dataset or historical test-file list is included**.
 
-> Critical provenance note. The seed used in the historical manuscript experiments and the exact historical training/validation/test file assignments could not be recovered from the available experiment records. A newly generated deterministic split must not be described as the historical split that produced the manuscript's 95.74% accuracy. A freshly trained run may produce different results. The new code is not claimed to have reproduced the historical numerical results.
+> **Critical provenance note.** The seed used in the historical manuscript experiments and the exact historical training/validation/test file assignments could not be recovered from the available experiment records. A newly generated deterministic split **must not** be described as the historical split that produced the manuscript's 95.74% accuracy. A freshly trained run may produce different results. The new code is not claimed to have reproduced the historical numerical results.
 
 ## Package contents
 
-- `prepare_data.py`: inspect local image files, compute SHA-256, make new deterministic file-level stratified 70/15/15 split, write `manifest.csv`, `test_manifest.csv`, `test_files.txt`, `run_provenance.json`, and duplicate audit.
+- `prepare_data.py`: inspect local image files, compute SHA-256, make new deterministic **file-level** stratified 70/15/15 split, write `manifest.csv`, `test_manifest.csv`, `test_files.txt`, `run_provenance.json`, and duplicate audit.
 - `models.py`: EfficientNetB3 + ViT-B/16 reference architecture and four fusion choices (attention/SE-style gating/concatenation/probability averaging); optional baseline loaders.
 - `train.py`: two-stage PyTorch training (10 frozen + 10 fine-tuning epochs by default), evaluation and per-file probability export.
 - `evaluate.py`: measured classification metrics, classwise probability metrics, paired McNemar effect sizes and Holm adjustment (requires real prediction CSVs).
@@ -49,11 +49,35 @@ For Windows PowerShell, place each command on a single line and use double quote
 
 Alternative fusion modes: `--fusion concat`, `--fusion se`, or `--fusion probability_average`. The baseline model names are listed in `models.py`; availability and pretrained weight identifiers depend on your installed `timm` version. Using exactly the same file manifest is necessary for paired comparisons.
 
+## ViT-B/16 checkpoint and position-embedding adaptation (new reference runs only)
+
+For newly conducted runs, `models.py` explicitly selects **PyTorch/timm** model
+`vit_base_patch16_224.augreg_in21k_ft_in1k` (when `pretrained=True`).
+This checkpoint is documented as trained with ImageNet-21k and subsequently
+fine-tuned with ImageNet-1k. The original historical training checkpoint used
+to obtain the manuscript metrics was **not recovered**; **do not** describe
+this new checkpoint as the confirmed checkpoint behind the published results.
+
+The 224 × 224 checkpoint has 16 × 16 non-overlapping patches, hence a
+**14 × 14** spatial positional embedding grid (196 patch tokens) plus one
+classification token. A new `img_size=256` model has a **16 × 16** grid
+(256 patch tokens) plus one classification token. The `timm` checkpoint
+loading path resamples the spatial absolute position embeddings once when
+creating the model using bicubic interpolation, while preserving the prefix
+classification-token embedding. This yields `pos_embed` of shape
+`(1, 257, 768)`; `models.py` checks the new token count after loading.
+
+The weight variant is fixed by model identifier in this reference code, but
+strict byte-level reproducibility additionally calls for logging the installed
+`timm` version, checkpoint revision/hash, and dependency environment.
+See [timm position embedding utility](https://github.com/huggingface/pytorch-image-models/blob/main/timm/layers/pos_embed.py)
+and the [model card](https://huggingface.co/timm/vit_base_patch16_224.augreg_in21k_ft_in1k).
+
 ## Important differences from historical training
 
 - The source manuscript used a mixture of TensorFlow/Keras and PyTorch/timm implementations. This new package uses PyTorch/timm for portability and has **not** been validated as parameter-identical to the historical code.
 - Training augmentation used in the manuscript included an additional noise operation. This reference uses a Gaussian blur proxy instead; this is **not identical** to noise addition and must not be claimed as exact reproduction. Update the transform to match your historical source if recovered.
-- Pretrained checkpoints, library patch versions, stochastic GPU operations, and historical split assignments are not fully recoverable.
+- The historical pretrained checkpoint, library patch versions, stochastic GPU operations, and historical split assignments are not fully recoverable. The explicit ViT weight identifier above applies only to this NEW reference implementation.
 - The seed `42` is a reproducibility choice **for this new implementation**, not evidence of the original experimental seed.
 - The available original file collection contains exact duplicate SHA-256 groups; a file-level split can place duplicates in different partitions. Metrics from such a split can be optimistic. Use separate duplicate-aware or specimen-independent grouping for robust generalization tests.
 - Running these scripts does **not**, by itself, substantiate the published 95.74% test accuracy. Only the original inference outputs and file list could do that.

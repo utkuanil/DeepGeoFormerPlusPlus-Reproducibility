@@ -1,10 +1,18 @@
+"""PyTorch/timm reference implementation of the reported architecture.
 
+This is a transparent RECONSTRUCTION from the manuscript, not recovered
+historical experiment code and not a guarantee of identical model weights.
+Requires timm; nothing is fetched unless pretrained=True is requested.
+"""
 from __future__ import annotations
 
 import torch
 from torch import nn
 
 CLASSES = ("biotite", "bornite", "chrysocolla", "malachite", "muscovite", "pyrite", "quartz")
+
+# Checkpoint for NEW REFERENCE RUNS ONLY, not an archival record of historical experiments.
+REFERENCE_VIT_TIMM_ID = "vit_base_patch16_224.augreg_in21k_ft_in1k"
 
 # Timm names are implementation/version dependent; verify the resolved name
 # in your environment with `python -c 'import timm; print(timm.list_models())'`.
@@ -15,7 +23,7 @@ BASELINE_CANDIDATES = {
     "Xception": ["xception", "legacy_xception"],
     "MobileNetV2": ["mobilenetv2_100"],
     "EfficientNetB3": ["efficientnet_b3"],
-    "ViT-B/16": ["vit_base_patch16_224"],
+    "ViT-B/16": [REFERENCE_VIT_TIMM_ID],
     "DeiT-Small": ["deit_small_patch16_224"],
     "DeiT-Base": ["deit_base_patch16_224"],
     "MobileViT-S": ["mobilevit_s"],
@@ -33,7 +41,9 @@ def _make_timm(candidates, image_size: int, pretrained: bool, num_classes: int):
     except ImportError as exc:
         raise RuntimeError("Install timm first: pip install -r requirements.txt") from exc
     installed = set(timm.list_models(pretrained=False))
-    selected = next((name for name in candidates if name in installed), None)
+    # Tagged timm checkpoint identifiers share a base model registration.
+    # Never silently switch to another pretrained checkpoint variant.
+    selected = next((name for name in candidates if name.split(".", 1)[0] in installed), None)
     if selected is None:
         raise ValueError(f"None of {candidates!r} are available with this timm version")
     kwargs = dict(pretrained=pretrained, num_classes=num_classes)
@@ -54,7 +64,15 @@ class DeepGeoFormerReference(nn.Module):
             raise ValueError(fusion)
         self.fusion = fusion
         self.cnn, self.cnn_name = _make_timm(["efficientnet_b3"], image_size, pretrained, 0)
-        self.vit, self.vit_name = _make_timm(["vit_base_patch16_224"], image_size, pretrained, 0)
+        self.vit, self.vit_name = _make_timm([REFERENCE_VIT_TIMM_ID], image_size, pretrained, 0)
+        expected_grid = image_size // 16
+        expected_pos_tokens = expected_grid**2 + 1  # CLS token retained
+        actual_pos_tokens = int(self.vit.pos_embed.shape[1])
+        if image_size % 16 or actual_pos_tokens != expected_pos_tokens:
+            raise RuntimeError(
+                f"ViT positional embeddings not adapted as expected: "
+                f"expected {expected_pos_tokens}, got {actual_pos_tokens}"
+            )
         cnn_dim = self.cnn.num_features
         vit_dim = self.vit.num_features
         if (cnn_dim, vit_dim) != (1536, 768):
