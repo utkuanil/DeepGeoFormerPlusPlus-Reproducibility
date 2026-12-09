@@ -6,7 +6,7 @@ This repository provides a new reference implementation of the architecture and 
 
 ## Package contents
 
-- `prepare_data.py`: inspect local image files, compute SHA-256, make new deterministic **file-level** stratified 70/15/15 split, write `manifest.csv`, `test_manifest.csv`, `test_files.txt`, `run_provenance.json`, and duplicate audit.
+- `prepare_data.py`: inspect local image files, compute SHA-256, make new deterministic file-level stratified 70/15/15 split, write `manifest.csv`, `test_manifest.csv`, `test_files.txt`, `run_provenance.json`, and duplicate audit.
 - `models.py`: EfficientNetB3 + ViT-B/16 reference architecture and four fusion choices (attention/SE-style gating/concatenation/probability averaging); optional baseline loaders.
 - `train.py`: two-stage PyTorch training (10 frozen + 10 fine-tuning epochs by default), evaluation and per-file probability export.
 - `evaluate.py`: measured classification metrics, classwise probability metrics, paired McNemar effect sizes and Holm adjustment (requires real prediction CSVs).
